@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Documents — Boris Kowerda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+  <header class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">05 · The Documents</p>
+      <h1>The archive</h1>
+      <p class="lead">Every page we photographed in Lehigh University Special Collections from the Papers of Congressman Francis E. Walter (SC MS 0065). Filter by document or type, search, and click any page to read it up close.</p>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="filters" id="filters">
+      <button class="chip active" data-f="all">All</button>
+      <button class="chip" data-f="doc:1">Master Document 1</button>
+      <button class="chip" data-f="doc:2">Master Document 2</button>
+      <span style="width:12px"></span>
+      <button class="chip" data-f="type:Letter">Letters</button>
+      <button class="chip" data-f="type:Bill">Bills &amp; Law</button>
+      <button class="chip" data-f="type:Report">House Report</button>
+      <button class="chip" data-f="type:Telegram">Telegrams</button>
+      <button class="chip" data-f="type:Clipping">Clippings</button>
+      <button class="chip" data-f="type:Petition">Petition</button>
+      <input class="search" id="search" type="search" placeholder="Search: Tolstoy, Senate, 1955…" aria-label="Search documents">
+    </div>
+    <p class="count" id="count"></p>
+    <div class="gallery" id="gallery"></div>
+  </div>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+<script>
+(function () {
+  const ids = Object.keys(DOCS).filter(id => id.startsWith("doc"));
+  let filter = "all", q = "";
+  const gallery = document.getElementById("gallery"), count = document.getElementById("count");
+  const typeGroup = { Bill: ["Bill", "Law"], Letter: ["Letter", "Memo", "Notice"] };
+
+  function matches(id) {
+    const d = DOCS[id];
+    if (filter !== "all") {
+      const [k, v] = filter.split(":");
+      if (k === "doc" && String(d.doc) !== v) return false;
+      if (k === "type" && !(typeGroup[v] || [v]).includes(d.type)) return false;
+    }
+    if (q) {
+      const hay = `${d.title} ${d.desc} ${d.date} ${d.type}`.toLowerCase();
+      return q.split(/\s+/).every(w => hay.includes(w));
+    }
+    return true;
+  }
+  function render() {
+    const list = ids.filter(matches);
+    const set = list.join(",");
+    count.textContent = `${list.length} of ${ids.length} pages`;
+    gallery.innerHTML = list.map(id => {
+      const d = DOCS[id];
+      return `<button class="doc-card reveal" data-doc="${id}" data-set="${set}">
+        <div class="img"><img src="${thumbOf(id)}" alt="" loading="lazy"></div>
+        <div class="info"><div class="meta"><span>${d.date}</span><span>Doc ${d.doc} · p${d.page}</span></div><b>${d.title}</b></div>
+      </button>`;
+    }).join("") || `<p class="tl-empty">No documents match.</p>`;
+    gallery.querySelectorAll(".reveal").forEach(n => window.revealObserver.observe(n));
+  }
+  document.getElementById("filters").addEventListener("click", e => {
+    const b = e.target.closest("[data-f]");
+    if (!b) return;
+    filter = b.dataset.f;
+    document.querySelectorAll("[data-f]").forEach(x => x.classList.toggle("active", x === b));
+    render();
+  });
+  document.getElementById("search").addEventListener("input", e => { q = e.target.value.trim().toLowerCase(); render(); });
+  document.addEventListener("DOMContentLoaded", render);
+})();
+</script>
+</body>
+</html>

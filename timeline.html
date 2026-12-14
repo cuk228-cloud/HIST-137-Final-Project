@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timeline — Boris Kowerda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+  <header class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">01 · Timeline</p>
+      <h1>Thirty years, one exception</h1>
+      <p class="lead">From a shooting in Warsaw in 1927 to a letter from Newark in 1956. Click any event to open it, and click a document to read the original page from the Walter papers.</p>
+      <div class="ruler" id="ruler" aria-label="Jump to a year"></div>
+    </div>
+  </header>
+
+  <div class="tl-controls">
+    <div class="wrap" id="filters">
+      <button class="chip active" data-era="all">All</button>
+      <label class="switch"><input type="checkbox" id="keyOnly"> Key events only</label>
+      <button class="chip" id="expandAll">Expand all</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="timeline" id="timeline"></div>
+  </div>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+<script>
+(function () {
+  const tl = document.getElementById("timeline");
+  const filters = document.getElementById("filters");
+  const keyOnly = document.getElementById("keyOnly");
+  const expandBtn = document.getElementById("expandAll");
+  let era = "all", expanded = false;
+
+  /* Era filter chips */
+  const keyLabel = filters.querySelector(".switch");
+  ERAS.forEach(e => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.dataset.era = e.id;
+    b.innerHTML = `${e.label}<small>${e.years}</small>`;
+    filters.insertBefore(b, keyLabel);
+  });
+  filters.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-era]");
+    if (!b) return;
+    era = b.dataset.era;
+    filters.querySelectorAll("[data-era]").forEach(x => x.classList.toggle("active", x === b));
+    render();
+  });
+  keyOnly.addEventListener("change", render);
+  expandBtn.addEventListener("click", () => {
+    expanded = !expanded;
+    expandBtn.textContent = expanded ? "Collapse all" : "Expand all";
+    expandBtn.classList.toggle("active", expanded);
+    tl.querySelectorAll(".event").forEach(n => n.classList.toggle("open", expanded));
+  });
+
+  function render() {
+    const items = TIMELINE.filter(t => (era === "all" || t.era === era) && (!keyOnly.checked || t.key));
+    let html = "", lastEra = null, side = 0;
+    items.forEach(t => {
+      const i = TIMELINE.indexOf(t);
+      if (t.era !== lastEra) {
+        const e = ERAS.find(x => x.id === t.era);
+        html += `<div class="era-label"><span>${e.label} · ${e.years}</span></div>`;
+        lastEra = t.era;
+      }
+      const set = t.docs.join(",");
+      html += `
+      <div class="event ${side++ % 2 ? "right" : "left"}${t.key ? " key" : ""}${t.gap ? " gap" : ""}${expanded ? " open" : ""}" id="e${i}" data-year="${t.year}">
+        <div class="event-card" tabindex="0" role="button" aria-expanded="${expanded}">
+          <div class="event-date">${t.date}${t.key ? " · key event" : ""}</div>
+          <div class="event-title"><span>${t.title}</span><span class="plus" aria-hidden="true">+</span></div>
+          <div class="event-body"><div>
+            <p>${t.text}</p>
+            ${t.docs.length ? `<div class="event-thumbs">${t.docs.map(d => `
+              <button class="thumb" data-doc="${d}" data-set="${set}" aria-label="Open ${DOCS[d].title.replace(/"/g, "&quot;")}">
+                <img src="${thumbOf(d)}" alt="" loading="lazy"><span>Doc ${DOCS[d].doc} · p${DOCS[d].page}</span>
+              </button>`).join("")}</div>` : `<p class="cite">No documents survive from these years in the Walter papers.</p>`}
+          </div></div>
+        </div>
+      </div>`;
+    });
+    tl.innerHTML = html || `<p class="tl-empty">No events match these filters.</p>`;
+    tl.querySelectorAll(".event").forEach(n => window.revealObserver.observe(n));
+  }
+
+  /* Open/close a card */
+  tl.addEventListener("click", (ev) => {
+    if (ev.target.closest("[data-doc]")) return;
+    const card = ev.target.closest(".event-card");
+    if (!card) return;
+    const ev2 = card.parentElement;
+    const open = ev2.classList.toggle("open");
+    card.setAttribute("aria-expanded", open);
+  });
+  tl.addEventListener("keydown", (ev) => {
+    if ((ev.key === "Enter" || ev.key === " ") && ev.target.classList.contains("event-card")) { ev.preventDefault(); ev.target.click(); }
+  });
+
+  /* Year ruler: one stop per year that has events */
+  const ruler = document.getElementById("ruler");
+  const years = [...new Set(TIMELINE.map(t => t.year))];
+  const pos = (i) => (i / (years.length - 1)) * 100;
+  let rh = `<div class="ruler-line"></div><div class="ruler-fill" id="rfill"></div>`;
+  const gi = years.indexOf(1952);
+  if (gi > 0) rh += `<div class="ruler-gap" style="left:${pos(gi - 1)}%;width:${pos(gi + 1) - pos(gi - 1)}%"></div>`;
+  years.forEach((y, i) => {
+    const label = y === 1952 ? "1952–54" : y;
+    rh += `<span class="ruler-yr" style="left:${pos(i)}%">${label}</span>
+           <button class="ruler-dot" style="left:${pos(i)}%" data-year="${y}" aria-label="Jump to ${label}" title="${TIMELINE.filter(t => t.year === y).length} event(s)"></button>`;
+  });
+  ruler.innerHTML = rh;
+  ruler.addEventListener("click", (ev) => {
+    const b = ev.target.closest(".ruler-dot");
+    if (!b) return;
+    const y = +b.dataset.year;
+    let target = tl.querySelector(`.event[data-year="${y}"]`);
+    if (!target) { /* the year is hidden by a filter: reset filters */
+      era = "all"; keyOnly.checked = false;
+      filters.querySelectorAll("[data-era]").forEach(x => x.classList.toggle("active", x.dataset.era === "all"));
+      render(); target = tl.querySelector(`.event[data-year="${y}"]`);
+    }
+    target.classList.add("open", "visible", "flash");
+    target.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => target.classList.remove("flash"), 1300);
+  });
+
+  /* Progress along the ruler while scrolling */
+  const fill = document.getElementById("rfill");
+  addEventListener("scroll", () => {
+    const evs = [...tl.querySelectorAll(".event")];
+    let cur = null;
+    evs.forEach(n => { if (n.getBoundingClientRect().top < innerHeight * 0.5) cur = n; });
+    const y = cur ? +cur.dataset.year : years[0];
+    const i = years.indexOf(y);
+    fill.style.width = (window.scrollY < 50 ? 0 : pos(i)) + "%";
+    ruler.querySelectorAll(".ruler-dot").forEach((d, k) => d.classList.toggle("on", k <= i && window.scrollY >= 50));
+  }, { passive: true });
+
+  document.addEventListener("DOMContentLoaded", render);
+})();
+</script>
+</body>
+</html>
