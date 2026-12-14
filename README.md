@@ -25,15 +25,5 @@ Created by Andrew Clark, Cullen Kingston, and Noah Pelham.
 
 Every document image opens in a viewer: click to zoom, drag to move, arrow keys to browse, Esc to close.
 
-## Editing content
-
-- **Timeline events and document captions** are in `assets/data.js` (`TIMELINE` and `DOCS`). Set `key: true` on an event to mark it as a key event.
-- **Page text** is in each `.html` file.
-- **Colors and fonts** are at the top of `assets/style.css`.
-- **Images** are in `images/doc1/`, `images/doc2/` (one file per PDF page), with small versions in `images/thumbs/`.
-
-## Viewing it
-
-Open `index.html` in any browser, or turn on GitHub Pages (Settings → Pages → Deploy from branch `main`, folder `/`).
 
 Documents: Lehigh University Special Collections, Papers of Congressman Francis E. Walter, SC MS 0065.
