@@ -122,7 +122,7 @@ const DOCS = {
     desc: "A New York attorney apologizes that a trial prevents him keeping an appointment with Walter and asks for time in Washington in February." },
   "doc2-p16": { doc: 2, page: 16, date: "Mar 19, 1956", type: "Clipping",
     title: "\"U.S. Entry Voted To Envoy Killer\"",
-    desc: "Washington Star clipping: the Senate passes the bill and sends it to the White House. Annotated by hand \"Wash. Star 3-19-56 HR 6617.\"" },
+    desc: "Washington Star clipping: the Senate passes the bill and sends it to the White House. Annotated by hand \"Wash. Star 3-19-56 HR 6617.\" Note: the article gives the date of the shooting as June 27, 1927; it was actually June 7, 1927, as the House report records." },
 };
 
 /* Image paths for a document id */
@@ -160,7 +160,7 @@ const TIMELINE = [
   { date: "Feb 8, 1950", year: 1950, era: "barred", key: false,
     title: "Tolstoy Foundation appeals",
     text: "A Tolstoy Foundation representative files a brief arguing that the killing was a purely political act and that Kowerda is a firm anti-communist.",
-    docs: ["doc1-p12", "doc1-p18"] },
+    docs: ["doc1-p12"] },
   { date: "Aug 28, 1950", year: 1950, era: "barred", key: true,
     title: "Exclusion upheld",
     text: "The Assistant Commissioner upholds the moral-turpitude ground but rejects the 1918 \"belief in assassination\" ground. Because Kowerda acted alone, the killing does not count as a political offense.",

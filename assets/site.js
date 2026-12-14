@@ -14,7 +14,7 @@ const PAGES = [
 DOCS["clipping-1956"] = {
   doc: 2, page: 16, date: "Mar 19, 1956", type: "Clipping",
   title: "\"U.S. Entry Voted To Envoy Killer\"",
-  desc: "Washington Star, March 19, 1956. The Senate passes the bill and sends it to the White House. Annotated by hand \"Wash. Star 3-19-56 HR 6617.\"",
+  desc: "Washington Star, March 19, 1956. The Senate passes the bill and sends it to the White House. Annotated by hand \"Wash. Star 3-19-56 HR 6617.\" Note: the article gives the date of the shooting as June 27, 1927; it was actually June 7, 1927, as the House report records.",
   img: "images/clipping-1956.jpg", thumb: "images/thumbs/clipping-1956.jpg",
 };
 const imgOf = (id) => DOCS[id].img || docImg(id);
