@@ -2,6 +2,7 @@
 
 const PAGES = [
   { href: "index.html",           label: "Home" },
+  { href: "who-was-kowerda.html", label: "Who Was Kowerda" },
   { href: "timeline.html",        label: "Timeline" },
   { href: "private-bill.html",    label: "The Private Bill" },
   { href: "why-walter.html",      label: "Why Walter" },

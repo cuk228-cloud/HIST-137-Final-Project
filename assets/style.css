@@ -45,14 +45,14 @@ a:hover { color: #fff; }
 .brand span { color: var(--red-bright); }
 .nav-links { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
 .nav-links a {
-  display: block; padding: 8px 12px; border-radius: 4px;
+  display: block; padding: 8px 10px; border-radius: 4px; white-space: nowrap;
   font: 15px var(--serif); text-decoration: none; color: var(--pearl-2);
 }
 .nav-links a:hover { color: var(--pearl); background: var(--ink-3); }
 .nav-links a[aria-current="page"] { color: var(--pearl); box-shadow: inset 0 -2px 0 var(--red-bright); border-radius: 0; }
 .nav-toggle { display: none; background: none; border: 1px solid var(--line); color: var(--pearl); padding: 6px 10px; border-radius: 4px; font: 15px var(--serif); cursor: pointer; }
 
-@media (max-width: 960px) {
+@media (max-width: 1180px) {
   .nav-toggle { display: block; }
   .nav-links {
     display: none; position: absolute; top: 64px; left: 0; right: 0;
